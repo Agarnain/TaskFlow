@@ -1,0 +1,101 @@
+"use client"
+
+import { Task } from "@/lib/types"
+import { cn } from "@/lib/utils"
+import { CheckCircle2, Circle, Trash2, Calendar, Pencil, MoreVertical } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { format } from "date-fns"
+import { Badge } from "@/components/ui/badge"
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu"
+
+interface TaskItemProps {
+  task: Task;
+  onToggle: (id: string) => void;
+  onDelete: (id: string) => void;
+  onEdit: (task: Task) => void;
+}
+
+export function TaskItem({ task, onToggle, onDelete, onEdit }: TaskItemProps) {
+  const isPastDue = task.dueDate && new Date(task.dueDate) < new Date() && !task.isCompleted;
+
+  return (
+    <div className={cn(
+      "group flex items-start gap-4 p-4 rounded-xl bg-card border shadow-sm transition-all duration-200 hover:shadow-md hover:border-primary/20",
+      task.isCompleted && "opacity-75 bg-muted/30"
+    )}>
+      <button
+        onClick={() => onToggle(task.id)}
+        className="mt-1 transition-transform active:scale-90"
+        aria-label={task.isCompleted ? "Mark as incomplete" : "Mark as complete"}
+      >
+        {task.isCompleted ? (
+          <CheckCircle2 className="w-6 h-6 text-primary fill-primary/10" />
+        ) : (
+          <Circle className="w-6 h-6 text-muted-foreground group-hover:text-primary transition-colors" />
+        )}
+      </button>
+
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2 mb-1">
+          <h3 className={cn(
+            "text-base font-medium truncate",
+            task.isCompleted && "line-through text-muted-foreground"
+          )}>
+            {task.title}
+          </h3>
+          {isPastDue && (
+            <Badge variant="destructive" className="text-[10px] h-4 px-1">Overdue</Badge>
+          )}
+        </div>
+
+        {task.description && (
+          <p className={cn(
+            "text-sm text-muted-foreground mb-2 line-clamp-2",
+            task.isCompleted && "line-through opacity-50"
+          )}>
+            {task.description}
+          </p>
+        )}
+
+        <div className="flex flex-wrap items-center gap-3 mt-auto">
+          {task.dueDate && (
+            <div className={cn(
+              "flex items-center gap-1.5 text-xs",
+              isPastDue ? "text-destructive font-medium" : "text-muted-foreground"
+            )}>
+              <Calendar className="w-3.5 h-3.5" />
+              <span>{format(new Date(task.dueDate), "MMM d, yyyy")}</span>
+            </div>
+          )}
+          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+            <span className="w-1 h-1 rounded-full bg-muted-foreground/30" />
+            <span>Added {format(new Date(task.createdAt), "MMM d")}</span>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-start">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground">
+              <MoreVertical className="w-4 h-4" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-32">
+            <DropdownMenuItem onClick={() => onEdit(task)} className="gap-2">
+              <Pencil className="w-4 h-4" /> Edit
+            </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => onDelete(task.id)} className="gap-2 text-destructive focus:text-destructive">
+              <Trash2 className="w-4 h-4" /> Delete
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
+    </div>
+  );
+}

@@ -1,3 +1,352 @@
+"use client"
+
+import { useState, useEffect, useMemo } from "react"
+import { Task, TaskFilter } from "@/lib/types"
+import { TaskItem } from "@/components/task-item"
+import { TaskForm } from "@/components/task-form"
+import { Button } from "@/components/ui/button"
+import { 
+  Plus, 
+  LayoutList, 
+  CheckCircle, 
+  Circle, 
+  Search,
+  Settings2,
+  Calendar,
+  Layers,
+  Sparkles
+} from "lucide-react"
+import { Input } from "@/components/ui/input"
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle,
+  DialogDescription
+} from "@/components/ui/dialog"
+import { cn } from "@/lib/utils"
+
 export default function Home() {
-  return <></>;
+  const [tasks, setTasks] = useState<Task[]>([])
+  const [filter, setFilter] = useState<TaskFilter>("all")
+  const [searchQuery, setSearchQuery] = useState("")
+  const [isFormOpen, setIsFormOpen] = useState(false)
+  const [editingTask, setEditingTask] = useState<Task | null>(null)
+  const [mounted, setMounted] = useState(false)
+
+  // Hydration fix & Initial Load
+  useEffect(() => {
+    setMounted(true)
+    const savedTasks = localStorage.getItem("taskflow_tasks")
+    if (savedTasks) {
+      try {
+        setTasks(JSON.parse(savedTasks))
+      } catch (e) {
+        console.error("Failed to load tasks", e)
+      }
+    }
+  }, [])
+
+  // Persistence
+  useEffect(() => {
+    if (mounted) {
+      localStorage.setItem("taskflow_tasks", JSON.stringify(tasks))
+    }
+  }, [tasks, mounted])
+
+  const filteredTasks = useMemo(() => {
+    return tasks
+      .filter((task) => {
+        const matchesFilter = 
+          filter === "all" ? true :
+          filter === "active" ? !task.isCompleted :
+          task.isCompleted;
+        
+        const matchesSearch = 
+          task.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+          task.description?.toLowerCase().includes(searchQuery.toLowerCase());
+          
+        return matchesFilter && matchesSearch;
+      })
+      .sort((a, b) => {
+        // Active tasks first, then by creation date
+        if (a.isCompleted !== b.isCompleted) return a.isCompleted ? 1 : -1;
+        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+      });
+  }, [tasks, filter, searchQuery]);
+
+  const stats = {
+    total: tasks.length,
+    active: tasks.filter(t => !t.isCompleted).length,
+    completed: tasks.filter(t => t.isCompleted).length
+  };
+
+  const addTask = (taskData: Partial<Task>) => {
+    const newTask: Task = {
+      id: crypto.randomUUID(),
+      title: taskData.title || "Untitled Task",
+      description: taskData.description,
+      dueDate: taskData.dueDate,
+      isCompleted: false,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    }
+    setTasks([newTask, ...tasks])
+    setIsFormOpen(false)
+  }
+
+  const updateTask = (taskData: Partial<Task>) => {
+    if (!editingTask) return
+    setTasks(tasks.map(t => 
+      t.id === editingTask.id 
+        ? { ...t, ...taskData, updatedAt: new Date().toISOString() } 
+        : t
+    ))
+    setEditingTask(null)
+    setIsFormOpen(false)
+  }
+
+  const toggleTask = (id: string) => {
+    setTasks(tasks.map(t => 
+      t.id === id ? { ...t, isCompleted: !t.isCompleted, updatedAt: new Date().toISOString() } : t
+    ))
+  }
+
+  const deleteTask = (id: string) => {
+    setTasks(tasks.filter(t => t.id !== id))
+  }
+
+  const openEditForm = (task: Task) => {
+    setEditingTask(task)
+    setIsFormOpen(true)
+  }
+
+  if (!mounted) return null;
+
+  return (
+    <div className="flex flex-col md:flex-row min-h-screen bg-background">
+      {/* Sidebar - Desktop Only */}
+      <aside className="hidden md:flex flex-col w-72 border-r bg-card/50 p-6 space-y-8">
+        <div className="flex items-center gap-3 px-2">
+          <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-lg shadow-primary/20">
+            <LayoutList className="w-6 h-6 text-white" />
+          </div>
+          <div>
+            <h1 className="text-xl font-bold tracking-tight">TaskFlow</h1>
+            <p className="text-xs text-muted-foreground font-medium">Be productive today</p>
+          </div>
+        </div>
+
+        <nav className="space-y-1">
+          <p className="px-2 text-[10px] font-bold text-muted-foreground uppercase tracking-wider mb-2">Workspace</p>
+          <FilterButton 
+            active={filter === 'all'} 
+            onClick={() => setFilter('all')} 
+            icon={<Layers className="w-4 h-4" />}
+            label="All Tasks"
+            count={stats.total}
+          />
+          <FilterButton 
+            active={filter === 'active'} 
+            onClick={() => setFilter('active')} 
+            icon={<Circle className="w-4 h-4" />}
+            label="Active"
+            count={stats.active}
+          />
+          <FilterButton 
+            active={filter === 'completed'} 
+            onClick={() => setFilter('completed')} 
+            icon={<CheckCircle className="w-4 h-4" />}
+            label="Completed"
+            count={stats.completed}
+          />
+        </nav>
+
+        <div className="pt-4 mt-auto">
+          <div className="rounded-2xl bg-accent/5 border border-accent/10 p-4 relative overflow-hidden group">
+            <div className="relative z-10">
+              <div className="flex items-center gap-2 text-accent mb-2">
+                <Sparkles className="w-4 h-4" />
+                <span className="text-sm font-semibold">Pro Tip</span>
+              </div>
+              <p className="text-xs text-muted-foreground leading-relaxed">
+                Add due dates to stay on top of your schedule.
+              </p>
+            </div>
+            <div className="absolute top-0 right-0 -mr-4 -mt-4 w-16 h-16 bg-accent/10 rounded-full blur-2xl group-hover:bg-accent/20 transition-all" />
+          </div>
+        </div>
+      </aside>
+
+      {/* Main Content */}
+      <main className="flex-1 flex flex-col p-4 md:p-8 lg:p-12 max-w-5xl mx-auto w-full">
+        {/* Header Mobile / Search Area */}
+        <header className="flex flex-col gap-6 mb-8">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="text-2xl md:text-3xl font-bold font-headline">My Tasks</h2>
+              <p className="text-muted-foreground text-sm font-medium mt-1">
+                You have <span className="text-primary font-bold">{stats.active} tasks</span> left for today.
+              </p>
+            </div>
+            <Button 
+              onClick={() => { setEditingTask(null); setIsFormOpen(true); }}
+              className="bg-accent hover:bg-accent/90 text-white rounded-xl h-12 px-6 shadow-lg shadow-accent/20 transition-all active:scale-95 flex items-center gap-2 group"
+            >
+              <Plus className="w-5 h-5 group-hover:rotate-90 transition-transform" />
+              <span className="font-semibold">Add New Task</span>
+            </Button>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="relative flex-1 group">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-accent transition-colors" />
+              <Input 
+                placeholder="Search tasks by title or description..." 
+                className="pl-10 h-11 bg-card/80 border-none shadow-sm focus-visible:ring-accent transition-all"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+              />
+            </div>
+            <Button variant="outline" size="icon" className="h-11 w-11 shrink-0 rounded-xl bg-card border-none shadow-sm">
+              <Settings2 className="w-5 h-5 text-muted-foreground" />
+            </Button>
+          </div>
+
+          {/* Mobile Filter Tabs */}
+          <div className="flex md:hidden bg-muted/30 p-1 rounded-xl gap-1">
+            <button 
+              onClick={() => setFilter('all')}
+              className={cn(
+                "flex-1 py-2 text-xs font-semibold rounded-lg transition-all",
+                filter === 'all' ? "bg-white shadow-sm text-primary" : "text-muted-foreground"
+              )}
+            >
+              All
+            </button>
+            <button 
+              onClick={() => setFilter('active')}
+              className={cn(
+                "flex-1 py-2 text-xs font-semibold rounded-lg transition-all",
+                filter === 'active' ? "bg-white shadow-sm text-primary" : "text-muted-foreground"
+              )}
+            >
+              Active
+            </button>
+            <button 
+              onClick={() => setFilter('completed')}
+              className={cn(
+                "flex-1 py-2 text-xs font-semibold rounded-lg transition-all",
+                filter === 'completed' ? "bg-white shadow-sm text-primary" : "text-muted-foreground"
+              )}
+            >
+              Done
+            </button>
+          </div>
+        </header>
+
+        {/* Task List Section */}
+        <section className="flex-1">
+          {filteredTasks.length > 0 ? (
+            <div className="grid gap-3">
+              {filteredTasks.map((task) => (
+                <TaskItem 
+                  key={task.id} 
+                  task={task} 
+                  onToggle={toggleTask}
+                  onDelete={deleteTask}
+                  onEdit={openEditForm}
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="flex flex-col items-center justify-center py-20 text-center space-y-4">
+              <div className="w-20 h-20 rounded-full bg-muted/20 flex items-center justify-center">
+                <LayoutList className="w-10 h-10 text-muted-foreground/40" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-lg font-semibold text-muted-foreground">No tasks found</h3>
+                <p className="text-sm text-muted-foreground/60 max-w-xs">
+                  {searchQuery 
+                    ? "We couldn't find any tasks matching your search terms."
+                    : "Your task list is empty. Start by adding something to get done!"}
+                </p>
+              </div>
+              {!searchQuery && (
+                <Button 
+                  variant="outline" 
+                  onClick={() => setIsFormOpen(true)}
+                  className="rounded-xl border-dashed border-2 hover:border-primary hover:text-primary"
+                >
+                  Create your first task
+                </Button>
+              )}
+            </div>
+          )}
+        </section>
+      </main>
+
+      {/* Task Creation/Editing Dialog */}
+      <Dialog open={isFormOpen} onOpenChange={(open) => {
+        if (!open) {
+          setIsFormOpen(false);
+          setEditingTask(null);
+        }
+      }}>
+        <DialogContent className="sm:max-w-[480px] p-0 overflow-hidden rounded-2xl border-none shadow-2xl">
+          <DialogHeader className="p-6 bg-primary text-white space-y-1">
+            <DialogTitle className="text-xl font-bold">
+              {editingTask ? "Edit Task" : "Create New Task"}
+            </DialogTitle>
+            <DialogDescription className="text-primary-foreground/80">
+              {editingTask ? "Refine your task details below." : "Organize your workflow by adding a new task."}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="p-6">
+            <TaskForm 
+              onSubmit={editingTask ? updateTask : addTask}
+              onCancel={() => setIsFormOpen(false)}
+              initialData={editingTask}
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}
+
+function FilterButton({ active, onClick, icon, label, count }: { 
+  active: boolean, 
+  onClick: () => void, 
+  icon: React.ReactNode, 
+  label: string, 
+  count: number 
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className={cn(
+        "w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-all font-medium text-sm group",
+        active 
+          ? "bg-primary text-white shadow-md shadow-primary/10" 
+          : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+      )}
+    >
+      <div className="flex items-center gap-3">
+        <span className={cn(
+          "transition-colors",
+          active ? "text-white" : "text-primary/70 group-hover:text-primary"
+        )}>
+          {icon}
+        </span>
+        {label}
+      </div>
+      <span className={cn(
+        "text-[10px] font-bold px-1.5 py-0.5 rounded-md",
+        active ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
+      )}>
+        {count}
+      </span>
+    </button>
+  );
 }
