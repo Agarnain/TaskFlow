@@ -14,7 +14,9 @@ import {
   Settings2,
   Calendar,
   Layers,
-  Sparkles
+  Sparkles,
+  Moon,
+  Sun
 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { 
@@ -33,6 +35,7 @@ export default function Home() {
   const [isFormOpen, setIsFormOpen] = useState(false)
   const [editingTask, setEditingTask] = useState<Task | null>(null)
   const [mounted, setMounted] = useState(false)
+  const [isDarkMode, setIsDarkMode] = useState(false)
 
   // Hydration fix & Initial Load
   useEffect(() => {
@@ -45,6 +48,13 @@ export default function Home() {
         console.error("Failed to load tasks", e)
       }
     }
+
+    // Initialize theme
+    const savedTheme = localStorage.getItem("taskflow_theme")
+    if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+      setIsDarkMode(true)
+      document.documentElement.classList.add("dark")
+    }
   }, [])
 
   // Persistence
@@ -53,6 +63,18 @@ export default function Home() {
       localStorage.setItem("taskflow_tasks", JSON.stringify(tasks))
     }
   }, [tasks, mounted])
+
+  const toggleTheme = () => {
+    const newMode = !isDarkMode
+    setIsDarkMode(newMode)
+    if (newMode) {
+      document.documentElement.classList.add("dark")
+      localStorage.setItem("taskflow_theme", "dark")
+    } else {
+      document.documentElement.classList.remove("dark")
+      localStorage.setItem("taskflow_theme", "light")
+    }
+  }
 
   const filteredTasks = useMemo(() => {
     return tasks
@@ -124,16 +146,18 @@ export default function Home() {
   if (!mounted) return null;
 
   return (
-    <div className="flex flex-col md:flex-row min-h-screen bg-background">
+    <div className="flex flex-col md:flex-row min-h-screen bg-background text-foreground transition-colors duration-300">
       {/* Sidebar - Desktop Only */}
       <aside className="hidden md:flex flex-col w-72 border-r bg-card/50 p-6 space-y-8">
         <div className="flex items-center gap-3 px-2">
           <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-lg shadow-primary/20">
-            <LayoutList className="w-6 h-6 text-white" />
+            <LayoutList className="w-6 h-6 text-primary-foreground" />
           </div>
           <div>
             <h1 className="text-xl font-bold tracking-tight">TaskFlow</h1>
-            <p className="text-xs text-muted-foreground font-medium">Be productive today</p>
+            <p className="text-xs text-muted-foreground font-medium uppercase tracking-widest">
+              {isDarkMode ? "Neon Grid" : "Vintage Studio"}
+            </p>
           </div>
         </div>
 
@@ -162,7 +186,16 @@ export default function Home() {
           />
         </nav>
 
-        <div className="pt-4 mt-auto">
+        <div className="pt-4 mt-auto space-y-4">
+          <Button 
+            variant="outline" 
+            onClick={toggleTheme}
+            className="w-full flex items-center justify-center gap-2 rounded-xl border-none bg-muted/50 hover:bg-muted text-foreground transition-all h-10"
+          >
+            {isDarkMode ? <Sun className="w-4 h-4 text-yellow-400" /> : <Moon className="w-4 h-4 text-primary" />}
+            <span className="text-sm font-medium">{isDarkMode ? "Light Mode" : "Dark Mode"}</span>
+          </Button>
+
           <div className="rounded-2xl bg-accent/5 border border-accent/10 p-4 relative overflow-hidden group">
             <div className="relative z-10">
               <div className="flex items-center gap-2 text-accent mb-2">
@@ -170,7 +203,7 @@ export default function Home() {
                 <span className="text-sm font-semibold">Pro Tip</span>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Add due dates to stay on top of your schedule.
+                Theme changes look great with the {isDarkMode ? "Tron" : "Vintage"} aesthetic.
               </p>
             </div>
             <div className="absolute top-0 right-0 -mr-4 -mt-4 w-16 h-16 bg-accent/10 rounded-full blur-2xl group-hover:bg-accent/20 transition-all" />
@@ -189,21 +222,31 @@ export default function Home() {
                 You have <span className="text-primary font-bold">{stats.active} tasks</span> left for today.
               </p>
             </div>
-            <Button 
-              onClick={() => { setEditingTask(null); setIsFormOpen(true); }}
-              className="bg-accent hover:bg-accent/90 text-white rounded-xl h-12 px-6 shadow-lg shadow-accent/20 transition-all active:scale-95 flex items-center gap-2 group"
-            >
-              <Plus className="w-5 h-5 group-hover:rotate-90 transition-transform" />
-              <span className="font-semibold">Add New Task</span>
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button 
+                variant="ghost" 
+                size="icon" 
+                onClick={toggleTheme}
+                className="md:hidden h-12 w-12 rounded-xl"
+              >
+                {isDarkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+              </Button>
+              <Button 
+                onClick={() => { setEditingTask(null); setIsFormOpen(true); }}
+                className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl h-12 px-6 shadow-lg shadow-primary/20 transition-all active:scale-95 flex items-center gap-2 group"
+              >
+                <Plus className="w-5 h-5 group-hover:rotate-90 transition-transform" />
+                <span className="font-semibold">Add New Task</span>
+              </Button>
+            </div>
           </div>
 
           <div className="flex items-center gap-3">
             <div className="relative flex-1 group">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-accent transition-colors" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
               <Input 
                 placeholder="Search tasks by title or description..." 
-                className="pl-10 h-11 bg-card/80 border-none shadow-sm focus-visible:ring-accent transition-all"
+                className="pl-10 h-11 bg-card/80 border-none shadow-sm focus-visible:ring-primary transition-all"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -219,7 +262,7 @@ export default function Home() {
               onClick={() => setFilter('all')}
               className={cn(
                 "flex-1 py-2 text-xs font-semibold rounded-lg transition-all",
-                filter === 'all' ? "bg-white shadow-sm text-primary" : "text-muted-foreground"
+                filter === 'all' ? "bg-card shadow-sm text-primary" : "text-muted-foreground"
               )}
             >
               All
@@ -228,7 +271,7 @@ export default function Home() {
               onClick={() => setFilter('active')}
               className={cn(
                 "flex-1 py-2 text-xs font-semibold rounded-lg transition-all",
-                filter === 'active' ? "bg-white shadow-sm text-primary" : "text-muted-foreground"
+                filter === 'active' ? "bg-card shadow-sm text-primary" : "text-muted-foreground"
               )}
             >
               Active
@@ -237,7 +280,7 @@ export default function Home() {
               onClick={() => setFilter('completed')}
               className={cn(
                 "flex-1 py-2 text-xs font-semibold rounded-lg transition-all",
-                filter === 'completed' ? "bg-white shadow-sm text-primary" : "text-muted-foreground"
+                filter === 'completed' ? "bg-card shadow-sm text-primary" : "text-muted-foreground"
               )}
             >
               Done
@@ -294,7 +337,7 @@ export default function Home() {
         }
       }}>
         <DialogContent className="sm:max-w-[480px] p-0 overflow-hidden rounded-2xl border-none shadow-2xl">
-          <DialogHeader className="p-6 bg-primary text-white space-y-1">
+          <DialogHeader className="p-6 bg-primary text-primary-foreground space-y-1">
             <DialogTitle className="text-xl font-bold">
               {editingTask ? "Edit Task" : "Create New Task"}
             </DialogTitle>
@@ -328,14 +371,14 @@ function FilterButton({ active, onClick, icon, label, count }: {
       className={cn(
         "w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-all font-medium text-sm group",
         active 
-          ? "bg-primary text-white shadow-md shadow-primary/10" 
+          ? "bg-primary text-primary-foreground shadow-md shadow-primary/10" 
           : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
       )}
     >
       <div className="flex items-center gap-3">
         <span className={cn(
           "transition-colors",
-          active ? "text-white" : "text-primary/70 group-hover:text-primary"
+          active ? "text-primary-foreground" : "text-primary group-hover:text-primary"
         )}>
           {icon}
         </span>
@@ -343,7 +386,7 @@ function FilterButton({ active, onClick, icon, label, count }: {
       </div>
       <span className={cn(
         "text-[10px] font-bold px-1.5 py-0.5 rounded-md",
-        active ? "bg-white/20 text-white" : "bg-muted text-muted-foreground"
+        active ? "bg-primary-foreground/20 text-primary-foreground" : "bg-muted text-muted-foreground"
       )}>
         {count}
       </span>
