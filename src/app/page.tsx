@@ -109,6 +109,8 @@ export default function Home() {
       title: taskData.title || "Untitled Task",
       description: taskData.description,
       dueDate: taskData.dueDate,
+      startTime: taskData.startTime,
+      endTime: taskData.endTime,
       isCompleted: false,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -203,7 +205,7 @@ export default function Home() {
                 <span className="text-sm font-semibold">Pro Tip</span>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Theme changes look great with the {isDarkMode ? "Tron" : "Vintage"} aesthetic.
+                Manually setting date and time gives you precise control over your schedule.
               </p>
             </div>
             <div className="absolute top-0 right-0 -mr-4 -mt-4 w-16 h-16 bg-accent/10 rounded-full blur-2xl group-hover:bg-accent/20 transition-all" />
@@ -336,7 +338,7 @@ export default function Home() {
           setEditingTask(null);
         }
       }}>
-        <DialogContent className="sm:max-w-[480px] p-0 overflow-hidden rounded-2xl border-none shadow-2xl">
+        <DialogContent className="sm:max-w-[520px] p-0 overflow-hidden rounded-2xl border-none shadow-2xl">
           <DialogHeader className="p-6 bg-primary text-primary-foreground space-y-1">
             <DialogTitle className="text-xl font-bold">
               {editingTask ? "Edit Task" : "Create New Task"}
