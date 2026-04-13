@@ -24,6 +24,7 @@ export function TaskForm({ onSubmit, onCancel, initialData }: TaskFormProps) {
   const [dueDate, setDueDate] = useState<Date | undefined>(
     initialData?.dueDate ? new Date(initialData.dueDate) : undefined
   )
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false)
 
   useEffect(() => {
     if (initialData) {
@@ -42,6 +43,16 @@ export function TaskForm({ onSubmit, onCancel, initialData }: TaskFormProps) {
       description,
       dueDate: dueDate?.toISOString(),
     })
+  }
+
+  const handleDateSelect = (date: Date | undefined) => {
+    setDueDate(date)
+    setIsCalendarOpen(false)
+  }
+
+  const clearDate = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    setDueDate(undefined)
   }
 
   return (
@@ -72,7 +83,7 @@ export function TaskForm({ onSubmit, onCancel, initialData }: TaskFormProps) {
 
         <div className="space-y-2">
           <Label className="text-sm font-semibold text-muted-foreground">Due Date</Label>
-          <Popover>
+          <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
             <PopoverTrigger asChild>
               <Button
                 variant="outline"
@@ -84,16 +95,14 @@ export function TaskForm({ onSubmit, onCancel, initialData }: TaskFormProps) {
                 <CalendarIcon className="mr-2 h-4 w-4 text-accent" />
                 {dueDate ? format(dueDate, "PPP") : <span>Set a due date</span>}
                 {dueDate && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setDueDate(undefined);
-                    }}
-                    className="ml-auto hover:text-foreground transition-colors"
+                  <span
+                    onClick={clearDate}
+                    className="ml-auto hover:text-foreground transition-colors p-1"
+                    role="button"
+                    aria-label="Clear date"
                   >
                     <X className="h-3.5 w-3.5" />
-                  </button>
+                  </span>
                 )}
               </Button>
             </PopoverTrigger>
@@ -101,7 +110,7 @@ export function TaskForm({ onSubmit, onCancel, initialData }: TaskFormProps) {
               <Calendar
                 mode="single"
                 selected={dueDate}
-                onSelect={setDueDate}
+                onSelect={handleDateSelect}
                 initialFocus
               />
             </PopoverContent>
