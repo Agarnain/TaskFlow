@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect, useMemo } from "react"
@@ -193,10 +194,19 @@ export default function Home() {
           <Button 
             variant="ghost" 
             onClick={toggleTheme}
-            className="w-full flex items-center justify-center gap-2 rounded-xl bg-muted/50 hover:bg-primary hover:text-primary-foreground text-foreground transition-all h-10"
+            className={cn(
+              "w-full flex items-center justify-center gap-2 rounded-xl bg-muted/50 transition-all h-10 group",
+              "hover:bg-foreground"
+            )}
           >
-            {isDarkMode ? <Sun className="w-4 h-4 text-yellow-400" /> : <Moon className="w-4 h-4 text-primary" />}
-            <span className="text-sm font-medium">{isDarkMode ? "Light" : "Dark"}</span>
+            {isDarkMode ? (
+              <Sun className="w-4 h-4 text-yellow-400 group-hover:text-background transition-colors" />
+            ) : (
+              <Moon className="w-4 h-4 text-primary group-hover:text-background transition-colors" />
+            )}
+            <span className="text-sm font-medium group-hover:text-background transition-colors">
+              {isDarkMode ? "Light" : "Dark"}
+            </span>
           </Button>
 
           <div className="rounded-2xl bg-accent/5 border border-accent/10 p-4 relative overflow-hidden group">
@@ -229,9 +239,13 @@ export default function Home() {
                 variant="ghost" 
                 size="icon" 
                 onClick={toggleTheme}
-                className="md:hidden h-12 w-12 rounded-xl"
+                className="md:hidden h-12 w-12 rounded-xl bg-muted/50 hover:bg-foreground group"
               >
-                {isDarkMode ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
+                {isDarkMode ? (
+                  <Sun className="w-5 h-5 text-yellow-400 group-hover:text-background transition-colors" />
+                ) : (
+                  <Moon className="w-5 h-5 text-primary group-hover:text-background transition-colors" />
+                )}
               </Button>
               <Button 
                 onClick={() => { setEditingTask(null); setIsFormOpen(true); }}
@@ -253,7 +267,7 @@ export default function Home() {
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-            <Button variant="outline" size="icon" className="h-11 w-11 shrink-0 rounded-xl bg-card border-none shadow-sm">
+            <Button variant="outline" size="icon" className="h-11 w-11 shrink-0 rounded-xl bg-card border-none shadow-sm hover:bg-muted/50 transition-colors">
               <Settings2 className="w-5 h-5 text-muted-foreground" />
             </Button>
           </div>
@@ -367,21 +381,21 @@ function FilterButton({ active, onClick, icon, label, count }: {
         "w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-all font-medium text-sm group",
         active 
           ? "bg-primary text-primary-foreground shadow-md shadow-primary/10" 
-          : "text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+          : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
       )}
     >
       <div className="flex items-center gap-3">
         <span className={cn(
           "transition-colors",
-          active ? "text-primary-foreground" : "text-primary group-hover:text-primary"
+          active ? "text-primary-foreground" : "text-muted-foreground group-hover:text-foreground"
         )}>
           {icon}
         </span>
         {label}
       </div>
       <span className={cn(
-        "text-[10px] font-bold px-1.5 py-0.5 rounded-md",
-        active ? "bg-primary-foreground/20 text-primary-foreground" : "bg-muted text-muted-foreground"
+        "text-[10px] font-bold px-1.5 py-0.5 rounded-md transition-colors",
+        active ? "bg-primary-foreground/20 text-primary-foreground" : "bg-muted text-muted-foreground group-hover:bg-muted/50"
       )}>
         {count}
       </span>

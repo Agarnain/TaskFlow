@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Task } from "@/lib/types"
@@ -34,7 +35,7 @@ export function TaskItem({ task, onToggle, onDelete, onEdit }: TaskItemProps) {
 
   return (
     <div className={cn(
-      "group flex items-start gap-4 p-4 rounded-xl bg-card border shadow-sm transition-all duration-200 hover:shadow-md hover:border-primary/20",
+      "group flex items-start gap-4 p-4 rounded-xl bg-card border shadow-sm transition-all duration-200 hover:shadow-md hover:bg-muted/20",
       task.isCompleted && "opacity-75 bg-muted/30"
     )}>
       <button
@@ -45,7 +46,7 @@ export function TaskItem({ task, onToggle, onDelete, onEdit }: TaskItemProps) {
         {task.isCompleted ? (
           <CheckCircle2 className="w-6 h-6 text-primary fill-primary/10" />
         ) : (
-          <Circle className="w-6 h-6 text-muted-foreground group-hover:text-primary transition-colors" />
+          <Circle className="w-6 h-6 text-muted-foreground group-hover:text-foreground transition-colors" />
         )}
       </button>
 
@@ -101,7 +102,7 @@ export function TaskItem({ task, onToggle, onDelete, onEdit }: TaskItemProps) {
       <div className="flex items-start">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground">
+            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:bg-muted/50 transition-colors">
               <MoreVertical className="w-4 h-4" />
             </Button>
           </DropdownMenuTrigger>
