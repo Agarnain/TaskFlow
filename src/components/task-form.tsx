@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect } from "react"
@@ -45,68 +46,77 @@ export function TaskForm({ onSubmit, onCancel, initialData }: TaskFormProps) {
     })
   }
 
+  const handleDateSelect = (date: Date | undefined) => {
+    setDueDate(date)
+    setIsCalendarOpen(false)
+  }
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-6 p-1">
-      <div className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-6">
+      <div className="space-y-5">
         <div className="space-y-2">
-          <Label htmlFor="title" className="text-sm font-semibold">Task Title</Label>
+          <Label htmlFor="title" className="text-sm font-semibold tracking-wide">Task Title</Label>
           <Input
             id="title"
-            placeholder="e.g., Finalize project presentation"
+            placeholder="What needs to be done?"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="h-11 px-4 text-base focus-visible:ring-accent"
+            className="h-12 px-4 text-base bg-background/50 border-border/50 focus-visible:ring-primary"
             autoFocus
           />
         </div>
 
         <div className="space-y-2">
-          <Label htmlFor="description" className="text-sm font-semibold text-muted-foreground">Description (Optional)</Label>
+          <Label htmlFor="description" className="text-sm font-semibold tracking-wide text-muted-foreground">Notes</Label>
           <Textarea
             id="description"
-            placeholder="Add some details about this task..."
+            placeholder="Add details or context..."
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="min-h-[100px] resize-none focus-visible:ring-accent"
+            className="min-h-[120px] bg-background/50 border-border/50 focus-visible:ring-primary resize-none"
           />
         </div>
 
         <div className="space-y-2">
-          <Label className="text-sm font-semibold text-muted-foreground">Due Date</Label>
-          <div className="flex gap-2">
+          <Label className="text-sm font-semibold tracking-wide text-muted-foreground">Target Date</Label>
+          <div className="flex items-center gap-2">
             <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
               <PopoverTrigger asChild>
                 <Button
                   type="button"
                   variant="outline"
                   className={cn(
-                    "flex-1 h-11 justify-start text-left font-normal border-input hover:bg-muted/50 transition-colors",
+                    "flex-1 h-12 justify-start text-left font-normal bg-background/50 border-border/50 hover:bg-muted/50 transition-all",
                     !dueDate && "text-muted-foreground"
                   )}
                 >
-                  <CalendarIcon className="mr-2 h-4 w-4 text-accent" />
-                  {dueDate ? format(dueDate, "PPP") : <span>Set a due date</span>}
+                  <CalendarIcon className="mr-3 h-4 w-4 text-primary" />
+                  {dueDate ? format(dueDate, "PPP") : <span>Select a target date</span>}
                 </Button>
               </PopoverTrigger>
-              <PopoverContent className="w-auto p-0" align="start">
+              <PopoverContent 
+                className="w-auto p-0 z-[120] shadow-2xl border-primary/20" 
+                align="start"
+                side="bottom"
+                sideOffset={8}
+              >
                 <Calendar
                   mode="single"
                   selected={dueDate}
-                  onSelect={(date) => {
-                    setDueDate(date)
-                    setIsCalendarOpen(false)
-                  }}
-                  initialFocus
+                  onSelect={handleDateSelect}
+                  className="bg-card rounded-lg"
                 />
               </PopoverContent>
             </Popover>
+            
             {dueDate && (
               <Button
                 type="button"
                 variant="outline"
                 size="icon"
-                className="h-11 w-11 shrink-0"
+                className="h-12 w-12 shrink-0 border-border/50 text-muted-foreground hover:text-destructive hover:bg-destructive/5 transition-colors"
                 onClick={() => setDueDate(undefined)}
+                title="Clear date"
               >
                 <X className="h-4 w-4" />
               </Button>
@@ -115,21 +125,21 @@ export function TaskForm({ onSubmit, onCancel, initialData }: TaskFormProps) {
         </div>
       </div>
 
-      <div className="flex items-center gap-3 pt-4">
+      <div className="flex items-center gap-3 pt-6 border-t mt-4">
         <Button
           type="button"
           variant="ghost"
           onClick={onCancel}
-          className="flex-1 h-11 font-medium"
+          className="flex-1 h-12 font-semibold tracking-tight"
         >
           Cancel
         </Button>
         <Button
           type="submit"
-          className="flex-1 h-11 bg-accent hover:bg-accent/90 text-white font-medium shadow-sm transition-all active:scale-95"
           disabled={!title.trim()}
+          className="flex-1 h-12 bg-primary text-primary-foreground hover:bg-primary/90 font-bold tracking-tight shadow-lg shadow-primary/20"
         >
-          {initialData ? "Save Changes" : "Create Task"}
+          {initialData ? "Update Task" : "Add Task"}
         </Button>
       </div>
     </form>
