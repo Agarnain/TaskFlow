@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect } from "react"
@@ -73,7 +74,7 @@ export function TaskForm({ onSubmit, onCancel, initialData }: TaskFormProps) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-2">
             <Label htmlFor="date" className="text-[10px] sm:text-xs font-semibold tracking-wide text-muted-foreground flex items-center gap-2">
-              <CalendarIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-primary" />
+              <CalendarIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-primary dark:text-foreground" />
               Date
             </Label>
             <Input
@@ -88,7 +89,7 @@ export function TaskForm({ onSubmit, onCancel, initialData }: TaskFormProps) {
           <div className="grid grid-cols-2 gap-2">
             <div className="space-y-2">
               <Label htmlFor="startTime" className="text-[10px] sm:text-xs font-semibold tracking-wide text-muted-foreground flex items-center gap-1 sm:gap-2">
-                <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-primary shrink-0" />
+                <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-primary dark:text-foreground shrink-0" />
                 <span className="truncate">Start</span>
               </Label>
               <Input
@@ -101,7 +102,7 @@ export function TaskForm({ onSubmit, onCancel, initialData }: TaskFormProps) {
             </div>
             <div className="space-y-2">
               <Label htmlFor="endTime" className="text-[10px] sm:text-xs font-semibold tracking-wide text-muted-foreground flex items-center gap-1 sm:gap-2">
-                <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-primary shrink-0" />
+                <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-primary dark:text-foreground shrink-0" />
                 <span className="truncate">End</span>
               </Label>
               <Input

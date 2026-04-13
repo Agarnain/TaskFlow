@@ -78,14 +78,14 @@ export function TaskItem({ task, onToggle, onDelete, onEdit }: TaskItemProps) {
               "flex items-center gap-1.5 text-xs",
               isPastDue ? "text-destructive font-medium" : "text-muted-foreground"
             )}>
-              <Calendar className="w-3.5 h-3.5" />
+              <Calendar className="w-3.5 h-3.5 dark:text-foreground" />
               <span>{formatDate(task.dueDate)}</span>
             </div>
           )}
           
           {(task.startTime || task.endTime) && (
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Clock className="w-3.5 h-3.5" />
+              <Clock className="w-3.5 h-3.5 dark:text-foreground" />
               <span>
                 {task.startTime || "--:--"} {task.endTime ? ` - ${task.endTime}` : ""}
               </span>
@@ -102,7 +102,7 @@ export function TaskItem({ task, onToggle, onDelete, onEdit }: TaskItemProps) {
       <div className="flex items-start">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:bg-muted/50 transition-colors">
+            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:bg-muted/30 transition-colors">
               <MoreVertical className="w-4 h-4" />
             </Button>
           </DropdownMenuTrigger>

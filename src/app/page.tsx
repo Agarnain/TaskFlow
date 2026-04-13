@@ -196,7 +196,9 @@ export default function Home() {
             onClick={toggleTheme}
             className={cn(
               "w-full flex items-center justify-center gap-2 rounded-xl bg-muted/50 transition-all h-10 group",
-              "hover:bg-foreground"
+              isDarkMode 
+                ? "hover:bg-foreground hover:text-background" 
+                : "hover:bg-foreground hover:text-background"
             )}
           >
             {isDarkMode ? (
@@ -204,7 +206,7 @@ export default function Home() {
             ) : (
               <Moon className="w-4 h-4 text-primary group-hover:text-background transition-colors" />
             )}
-            <span className="text-sm font-medium group-hover:text-background transition-colors">
+            <span className="text-sm font-medium transition-colors">
               {isDarkMode ? "Light" : "Dark"}
             </span>
           </Button>
@@ -239,7 +241,10 @@ export default function Home() {
                 variant="ghost" 
                 size="icon" 
                 onClick={toggleTheme}
-                className="md:hidden h-12 w-12 rounded-xl bg-muted/50 hover:bg-foreground group"
+                className={cn(
+                  "md:hidden h-12 w-12 rounded-xl bg-muted/50 transition-all group",
+                  isDarkMode ? "hover:bg-foreground hover:text-background" : "hover:bg-foreground hover:text-background"
+                )}
               >
                 {isDarkMode ? (
                   <Sun className="w-5 h-5 text-yellow-400 group-hover:text-background transition-colors" />
@@ -267,7 +272,7 @@ export default function Home() {
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-            <Button variant="outline" size="icon" className="h-11 w-11 shrink-0 rounded-xl bg-card border-none shadow-sm hover:bg-muted/50 transition-colors">
+            <Button variant="outline" size="icon" className="h-11 w-11 shrink-0 rounded-xl bg-card border-none shadow-sm hover:bg-muted/80 transition-colors">
               <Settings2 className="w-5 h-5 text-muted-foreground" />
             </Button>
           </div>
@@ -381,13 +386,13 @@ function FilterButton({ active, onClick, icon, label, count }: {
         "w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-all font-medium text-sm group",
         active 
           ? "bg-primary text-primary-foreground shadow-md shadow-primary/10" 
-          : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+          : "text-muted-foreground hover:bg-muted/30"
       )}
     >
       <div className="flex items-center gap-3">
         <span className={cn(
           "transition-colors",
-          active ? "text-primary-foreground" : "text-muted-foreground group-hover:text-foreground"
+          active ? "text-primary-foreground" : "text-muted-foreground"
         )}>
           {icon}
         </span>
