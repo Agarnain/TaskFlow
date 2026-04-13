@@ -191,9 +191,9 @@ export default function Home() {
 
         <div className="pt-4 mt-auto space-y-4">
           <Button 
-            variant="outline" 
+            variant="ghost" 
             onClick={toggleTheme}
-            className="w-full flex items-center justify-center gap-2 rounded-xl border-none bg-muted/50 hover:bg-muted text-foreground transition-all h-10"
+            className="w-full flex items-center justify-center gap-2 rounded-xl bg-muted/50 hover:bg-primary hover:text-primary-foreground text-foreground transition-all h-10"
           >
             {isDarkMode ? <Sun className="w-4 h-4 text-yellow-400" /> : <Moon className="w-4 h-4 text-primary" />}
             <span className="text-sm font-medium">{isDarkMode ? "Light" : "Dark"}</span>
