@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect } from "react"
@@ -82,7 +81,7 @@ export function TaskForm({ onSubmit, onCancel, initialData }: TaskFormProps) {
               type="date"
               value={dueDate}
               onChange={(e) => setDueDate(e.target.value)}
-              className="h-10 sm:h-12 bg-background/50 border-border/50 focus-visible:ring-primary rounded-xl text-[10px] sm:text-xs"
+              className="h-10 sm:h-12 bg-background/50 border-border/50 focus-visible:ring-primary rounded-xl text-[10px] sm:text-xs dark:[color-scheme:dark]"
             />
           </div>
 
@@ -97,7 +96,7 @@ export function TaskForm({ onSubmit, onCancel, initialData }: TaskFormProps) {
                 type="time"
                 value={startTime}
                 onChange={(e) => setStartTime(e.target.value)}
-                className="h-10 sm:h-12 px-2 bg-background/50 border-border/50 focus-visible:ring-primary rounded-xl text-[10px] sm:text-xs"
+                className="h-10 sm:h-12 px-2 bg-background/50 border-border/50 focus-visible:ring-primary rounded-xl text-[10px] sm:text-xs dark:[color-scheme:dark]"
               />
             </div>
             <div className="space-y-2">
@@ -110,7 +109,7 @@ export function TaskForm({ onSubmit, onCancel, initialData }: TaskFormProps) {
                 type="time"
                 value={endTime}
                 onChange={(e) => setEndTime(e.target.value)}
-                className="h-10 sm:h-12 px-2 bg-background/50 border-border/50 focus-visible:ring-primary rounded-xl text-[10px] sm:text-xs"
+                className="h-10 sm:h-12 px-2 bg-background/50 border-border/50 focus-visible:ring-primary rounded-xl text-[10px] sm:text-xs dark:[color-scheme:dark]"
               />
             </div>
           </div>
@@ -122,7 +121,7 @@ export function TaskForm({ onSubmit, onCancel, initialData }: TaskFormProps) {
           type="button"
           variant="ghost"
           onClick={onCancel}
-          className="flex-1 h-10 sm:h-12 text-xs sm:text-sm font-bold tracking-tight rounded-xl"
+          className="flex-1 h-10 sm:h-12 text-xs sm:text-sm font-bold tracking-tight rounded-xl hover:bg-muted/50"
         >
           Cancel
         </Button>

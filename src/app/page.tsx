@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect, useMemo } from "react"
@@ -13,7 +12,6 @@ import {
   Circle, 
   Search,
   Settings2,
-  Calendar,
   Layers,
   Sparkles,
   Moon,
@@ -53,7 +51,7 @@ export default function Home() {
 
     // Initialize theme
     const savedTheme = localStorage.getItem("taskflow_theme")
-    if (savedTheme === "dark" || (!savedTheme && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+    if (savedTheme === "dark" || (!savedTheme && typeof window !== 'undefined' && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
       setIsDarkMode(true)
       document.documentElement.classList.add("dark")
     }
@@ -93,7 +91,6 @@ export default function Home() {
         return matchesFilter && matchesSearch;
       })
       .sort((a, b) => {
-        // Active tasks first, then by creation date
         if (a.isCompleted !== b.isCompleted) return a.isCompleted ? 1 : -1;
         return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
       });
@@ -272,7 +269,7 @@ export default function Home() {
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-            <Button variant="outline" size="icon" className="h-11 w-11 shrink-0 rounded-xl bg-card border-none shadow-sm hover:bg-muted/80 transition-colors">
+            <Button variant="outline" size="icon" className="h-11 w-11 shrink-0 rounded-xl bg-card border-none shadow-sm hover:bg-muted/30 transition-colors">
               <Settings2 className="w-5 h-5 text-muted-foreground" />
             </Button>
           </div>
@@ -386,7 +383,7 @@ function FilterButton({ active, onClick, icon, label, count }: {
         "w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-all font-medium text-sm group",
         active 
           ? "bg-primary text-primary-foreground shadow-md shadow-primary/10" 
-          : "text-muted-foreground hover:bg-muted/30"
+          : "text-muted-foreground hover:bg-muted/10"
       )}
     >
       <div className="flex items-center gap-3">
