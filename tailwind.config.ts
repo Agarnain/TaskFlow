@@ -10,8 +10,8 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        body: ['"Instrument Sans"', 'sans-serif'],
-        headline: ['"Plus Jakarta Sans"', 'sans-serif'],
+        body: ['"Michroma"', 'sans-serif'],
+        headline: ['"Michroma"', 'sans-serif'],
         code: ['monospace'],
       },
       colors: {
