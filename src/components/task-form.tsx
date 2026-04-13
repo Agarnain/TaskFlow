@@ -45,16 +45,6 @@ export function TaskForm({ onSubmit, onCancel, initialData }: TaskFormProps) {
     })
   }
 
-  const handleDateSelect = (date: Date | undefined) => {
-    setDueDate(date)
-    setIsCalendarOpen(false)
-  }
-
-  const clearDate = (e: React.MouseEvent) => {
-    e.stopPropagation()
-    setDueDate(undefined)
-  }
-
   return (
     <form onSubmit={handleSubmit} className="space-y-6 p-1">
       <div className="space-y-4">
@@ -83,38 +73,45 @@ export function TaskForm({ onSubmit, onCancel, initialData }: TaskFormProps) {
 
         <div className="space-y-2">
           <Label className="text-sm font-semibold text-muted-foreground">Due Date</Label>
-          <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
-            <PopoverTrigger asChild>
+          <div className="flex gap-2">
+            <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
+              <PopoverTrigger asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className={cn(
+                    "flex-1 h-11 justify-start text-left font-normal border-input hover:bg-muted/50 transition-colors",
+                    !dueDate && "text-muted-foreground"
+                  )}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4 text-accent" />
+                  {dueDate ? format(dueDate, "PPP") : <span>Set a due date</span>}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <Calendar
+                  mode="single"
+                  selected={dueDate}
+                  onSelect={(date) => {
+                    setDueDate(date)
+                    setIsCalendarOpen(false)
+                  }}
+                  initialFocus
+                />
+              </PopoverContent>
+            </Popover>
+            {dueDate && (
               <Button
+                type="button"
                 variant="outline"
-                className={cn(
-                  "w-full h-11 justify-start text-left font-normal border-input hover:bg-muted/50 transition-colors",
-                  !dueDate && "text-muted-foreground"
-                )}
+                size="icon"
+                className="h-11 w-11 shrink-0"
+                onClick={() => setDueDate(undefined)}
               >
-                <CalendarIcon className="mr-2 h-4 w-4 text-accent" />
-                {dueDate ? format(dueDate, "PPP") : <span>Set a due date</span>}
-                {dueDate && (
-                  <span
-                    onClick={clearDate}
-                    className="ml-auto hover:text-foreground transition-colors p-1"
-                    role="button"
-                    aria-label="Clear date"
-                  >
-                    <X className="h-3.5 w-3.5" />
-                  </span>
-                )}
+                <X className="h-4 w-4" />
               </Button>
-            </PopoverTrigger>
-            <PopoverContent className="w-auto p-0" align="start">
-              <Calendar
-                mode="single"
-                selected={dueDate}
-                onSelect={handleDateSelect}
-                initialFocus
-              />
-            </PopoverContent>
-          </Popover>
+            )}
+          </div>
         </div>
       </div>
 
