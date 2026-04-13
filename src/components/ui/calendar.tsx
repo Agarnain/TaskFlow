@@ -18,42 +18,42 @@ function Calendar({
   return (
     <DayPicker
       showOutsideDays={showOutsideDays}
-      className={cn("p-3", className)}
+      className={cn("p-4", className)}
       classNames={{
-        months: "flex flex-col sm:flex-row space-y-4 sm:space-x-4 sm:space-y-0",
-        month: "space-y-4",
-        caption: "flex justify-center pt-1 relative items-center mb-4",
-        caption_label: "text-sm font-bold tracking-tight",
-        nav: "space-x-1 flex items-center",
+        months: "flex flex-col space-y-6",
+        month: "space-y-6",
+        caption: "flex justify-center pt-2 relative items-center mb-6",
+        caption_label: "text-base font-bold tracking-widest uppercase",
+        nav: "space-x-2 flex items-center",
         nav_button: cn(
           buttonVariants({ variant: "outline" }),
-          "h-7 w-7 bg-transparent p-0 opacity-50 hover:opacity-100 transition-opacity border-none hover:bg-muted"
+          "h-9 w-9 bg-transparent p-0 opacity-70 hover:opacity-100 transition-all border-none hover:bg-primary/10 hover:text-primary rounded-xl"
         ),
-        nav_button_previous: "absolute left-1",
-        nav_button_next: "absolute right-1",
-        table: "w-full border-collapse space-y-1",
-        head_row: "flex w-full mb-2",
+        nav_button_previous: "absolute left-2",
+        nav_button_next: "absolute right-2",
+        table: "w-full border-collapse",
+        head_row: "flex w-full mb-4",
         head_cell:
-          "text-muted-foreground rounded-md w-9 font-normal text-[0.65rem] flex items-center justify-center uppercase tracking-widest opacity-60",
-        row: "flex w-full mt-1",
+          "text-muted-foreground rounded-md w-11 font-bold text-[0.6rem] flex items-center justify-center uppercase tracking-[0.2em] opacity-50",
+        row: "flex w-full mt-2",
         cell: cn(
-          "relative p-0 text-center text-sm focus-within:relative focus-within:z-20 [&:has([aria-selected])]:bg-accent first:[&:has([aria-selected])]:rounded-l-md last:[&:has([aria-selected])]:rounded-r-md",
+          "relative p-0 text-center text-sm focus-within:relative focus-within:z-20 [&:has([aria-selected])]:bg-primary/10",
           props.mode === "range"
-            ? "[&:has(>.day-range-end)]:rounded-r-md [&:has(>.day-range-start)]:rounded-l-md"
-            : "[&:has([aria-selected])]:rounded-md"
+            ? "[&:has(>.day-range-end)]:rounded-r-xl [&:has(>.day-range-start)]:rounded-l-xl"
+            : "[&:has([aria-selected])]:rounded-xl"
         ),
         day: cn(
           buttonVariants({ variant: "ghost" }),
-          "h-9 w-9 p-0 font-normal aria-selected:opacity-100 flex items-center justify-center transition-all hover:bg-primary/10 hover:text-primary"
+          "h-11 w-11 p-0 font-medium aria-selected:opacity-100 flex items-center justify-center transition-all hover:bg-primary/20 hover:text-primary rounded-xl text-xs"
         ),
         day_range_start: "day-range-start",
         day_range_end: "day-range-end",
         day_selected:
-          "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground font-bold shadow-md",
-        day_today: "bg-muted text-accent font-bold ring-1 ring-inset ring-accent/20",
+          "bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground focus:bg-primary focus:text-primary-foreground font-bold shadow-xl scale-110",
+        day_today: "ring-2 ring-primary/30 text-primary font-bold bg-primary/5",
         day_outside:
-          "day-outside text-muted-foreground opacity-30 aria-selected:bg-accent/50 aria-selected:text-muted-foreground aria-selected:opacity-30",
-        day_disabled: "text-muted-foreground opacity-10 cursor-not-allowed",
+          "day-outside text-muted-foreground opacity-20 aria-selected:bg-accent/50 aria-selected:text-muted-foreground aria-selected:opacity-30",
+        day_disabled: "text-muted-foreground opacity-5 cursor-not-allowed",
         day_range_middle:
           "aria-selected:bg-accent aria-selected:text-accent-foreground",
         day_hidden: "invisible",
@@ -61,10 +61,10 @@ function Calendar({
       }}
       components={{
         IconLeft: ({ className, ...props }) => (
-          <ChevronLeft className={cn("h-4 w-4", className)} {...props} />
+          <ChevronLeft className={cn("h-5 w-5", className)} {...props} />
         ),
         IconRight: ({ className, ...props }) => (
-          <ChevronRight className={cn("h-4 w-4", className)} {...props} />
+          <ChevronRight className={cn("h-5 w-5", className)} {...props} />
         ),
       }}
       {...props}
