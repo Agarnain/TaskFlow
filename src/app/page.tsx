@@ -26,6 +26,7 @@ import {
   DialogTitle,
   DialogDescription
 } from "@/components/ui/dialog"
+import { ScrollArea } from "@/components/ui/scroll-area"
 import { cn } from "@/lib/utils"
 
 export default function Home() {
@@ -195,7 +196,7 @@ export default function Home() {
             className="w-full flex items-center justify-center gap-2 rounded-xl border-none bg-muted/50 hover:bg-muted text-foreground transition-all h-10"
           >
             {isDarkMode ? <Sun className="w-4 h-4 text-yellow-400" /> : <Moon className="w-4 h-4 text-primary" />}
-            <span className="text-sm font-medium">{isDarkMode ? "Light Mode" : "Dark Mode"}</span>
+            <span className="text-sm font-medium">{isDarkMode ? "Light" : "Dark"}</span>
           </Button>
 
           <div className="rounded-2xl bg-accent/5 border border-accent/10 p-4 relative overflow-hidden group">
@@ -205,10 +206,9 @@ export default function Home() {
                 <span className="text-sm font-semibold">Pro Tip</span>
               </div>
               <p className="text-xs text-muted-foreground leading-relaxed">
-                Manually setting date and time gives you precise control over your schedule.
+                Set manual times for ultimate precision.
               </p>
             </div>
-            <div className="absolute top-0 right-0 -mr-4 -mt-4 w-16 h-16 bg-accent/10 rounded-full blur-2xl group-hover:bg-accent/20 transition-all" />
           </div>
         </div>
       </aside>
@@ -221,7 +221,7 @@ export default function Home() {
             <div>
               <h2 className="text-2xl md:text-3xl font-bold font-headline">My Tasks</h2>
               <p className="text-muted-foreground text-sm font-medium mt-1">
-                You have <span className="text-primary font-bold">{stats.active} tasks</span> left for today.
+                <span className="text-primary font-bold">{stats.active} tasks</span> left today.
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -238,7 +238,7 @@ export default function Home() {
                 className="bg-primary hover:bg-primary/90 text-primary-foreground rounded-xl h-12 px-6 shadow-lg shadow-primary/20 transition-all active:scale-95 flex items-center gap-2 group"
               >
                 <Plus className="w-5 h-5 group-hover:rotate-90 transition-transform" />
-                <span className="font-semibold">Add New Task</span>
+                <span className="font-semibold text-sm sm:text-base">Add New</span>
               </Button>
             </div>
           </div>
@@ -247,8 +247,8 @@ export default function Home() {
             <div className="relative flex-1 group">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
               <Input 
-                placeholder="Search tasks by title or description..." 
-                className="pl-10 h-11 bg-card/80 border-none shadow-sm focus-visible:ring-primary transition-all"
+                placeholder="Search tasks..." 
+                className="pl-10 h-11 bg-card/80 border-none shadow-sm focus-visible:ring-primary transition-all text-sm"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
@@ -263,7 +263,7 @@ export default function Home() {
             <button 
               onClick={() => setFilter('all')}
               className={cn(
-                "flex-1 py-2 text-xs font-semibold rounded-lg transition-all",
+                "flex-1 py-2 text-[10px] sm:text-xs font-semibold rounded-lg transition-all",
                 filter === 'all' ? "bg-card shadow-sm text-primary" : "text-muted-foreground"
               )}
             >
@@ -272,7 +272,7 @@ export default function Home() {
             <button 
               onClick={() => setFilter('active')}
               className={cn(
-                "flex-1 py-2 text-xs font-semibold rounded-lg transition-all",
+                "flex-1 py-2 text-[10px] sm:text-xs font-semibold rounded-lg transition-all",
                 filter === 'active' ? "bg-card shadow-sm text-primary" : "text-muted-foreground"
               )}
             >
@@ -281,7 +281,7 @@ export default function Home() {
             <button 
               onClick={() => setFilter('completed')}
               className={cn(
-                "flex-1 py-2 text-xs font-semibold rounded-lg transition-all",
+                "flex-1 py-2 text-[10px] sm:text-xs font-semibold rounded-lg transition-all",
                 filter === 'completed' ? "bg-card shadow-sm text-primary" : "text-muted-foreground"
               )}
             >
@@ -311,21 +311,12 @@ export default function Home() {
               </div>
               <div className="space-y-1">
                 <h3 className="text-lg font-semibold text-muted-foreground">No tasks found</h3>
-                <p className="text-sm text-muted-foreground/60 max-w-xs">
+                <p className="text-xs text-muted-foreground/60 max-w-xs">
                   {searchQuery 
-                    ? "We couldn't find any tasks matching your search terms."
-                    : "Your task list is empty. Start by adding something to get done!"}
+                    ? "No matches found."
+                    : "Your flow is empty. Start today."}
                 </p>
               </div>
-              {!searchQuery && (
-                <Button 
-                  variant="outline" 
-                  onClick={() => setIsFormOpen(true)}
-                  className="rounded-xl border-dashed border-2 hover:border-primary hover:text-primary"
-                >
-                  Create your first task
-                </Button>
-              )}
             </div>
           )}
         </section>
@@ -338,22 +329,24 @@ export default function Home() {
           setEditingTask(null);
         }
       }}>
-        <DialogContent className="sm:max-w-[520px] p-0 overflow-hidden rounded-2xl border-none shadow-2xl">
-          <DialogHeader className="p-6 bg-primary text-primary-foreground space-y-1">
-            <DialogTitle className="text-xl font-bold">
-              {editingTask ? "Edit Task" : "Create New Task"}
+        <DialogContent className="w-[95vw] sm:max-w-[520px] max-h-[90vh] p-0 overflow-hidden rounded-2xl border-none shadow-2xl flex flex-col">
+          <DialogHeader className="p-4 sm:p-6 bg-primary text-primary-foreground space-y-1 shrink-0">
+            <DialogTitle className="text-lg sm:text-xl font-bold">
+              {editingTask ? "Edit Task" : "New Task"}
             </DialogTitle>
-            <DialogDescription className="text-primary-foreground/80">
-              {editingTask ? "Refine your task details below." : "Organize your workflow by adding a new task."}
+            <DialogDescription className="text-primary-foreground/80 text-xs sm:text-sm">
+              {editingTask ? "Refine details." : "Organize your flow."}
             </DialogDescription>
           </DialogHeader>
-          <div className="p-6">
-            <TaskForm 
-              onSubmit={editingTask ? updateTask : addTask}
-              onCancel={() => setIsFormOpen(false)}
-              initialData={editingTask}
-            />
-          </div>
+          <ScrollArea className="flex-1 overflow-y-auto">
+            <div className="p-4 sm:p-6">
+              <TaskForm 
+                onSubmit={editingTask ? updateTask : addTask}
+                onCancel={() => setIsFormOpen(false)}
+                initialData={editingTask}
+              />
+            </div>
+          </ScrollArea>
         </DialogContent>
       </Dialog>
     </div>
