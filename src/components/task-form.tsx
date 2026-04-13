@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect } from "react"
@@ -7,11 +6,12 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Label } from "@/components/ui/label"
-import { Calendar as CalendarIcon, X } from "lucide-react"
+import { Calendar as CalendarIcon, X, Info } from "lucide-react"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Calendar } from "@/components/ui/calendar"
-import { format } from "date-fns"
+import { format, isBefore, startOfToday } from "date-fns"
 import { cn } from "@/lib/utils"
+import { useToast } from "@/hooks/use-toast"
 
 interface TaskFormProps {
   onSubmit: (task: Partial<Task>) => void;
@@ -20,12 +20,14 @@ interface TaskFormProps {
 }
 
 export function TaskForm({ onSubmit, onCancel, initialData }: TaskFormProps) {
+  const { toast } = useToast()
   const [title, setTitle] = useState(initialData?.title || "")
   const [description, setDescription] = useState(initialData?.description || "")
   const [dueDate, setDueDate] = useState<Date | undefined>(
     initialData?.dueDate ? new Date(initialData.dueDate) : undefined
   )
   const [isCalendarOpen, setIsCalendarOpen] = useState(false)
+  const today = startOfToday()
 
   useEffect(() => {
     if (initialData) {
@@ -47,6 +49,14 @@ export function TaskForm({ onSubmit, onCancel, initialData }: TaskFormProps) {
   }
 
   const handleDateSelect = (date: Date | undefined) => {
+    if (date && isBefore(date, today)) {
+      toast({
+        title: "Classic Focus",
+        description: "TaskFlow is designed for future planning. Please select an upcoming date.",
+        variant: "destructive"
+      })
+      return
+    }
     setDueDate(date)
     setIsCalendarOpen(false)
   }
@@ -82,29 +92,38 @@ export function TaskForm({ onSubmit, onCancel, initialData }: TaskFormProps) {
           <div className="flex items-center gap-2">
             <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen}>
               <PopoverTrigger asChild>
-                <Button
-                  type="button"
-                  variant="outline"
+                <div 
+                  role="button"
+                  tabIndex={0}
                   className={cn(
-                    "flex-1 h-12 justify-start text-left font-normal bg-background/50 border-border/50 hover:bg-muted/50 transition-all",
+                    "flex-1 h-12 flex items-center px-4 rounded-md border border-border/50 bg-background/50 hover:bg-muted/50 cursor-pointer transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary",
                     !dueDate && "text-muted-foreground"
                   )}
+                  onKeyDown={(e) => e.key === 'Enter' && setIsCalendarOpen(true)}
                 >
                   <CalendarIcon className="mr-3 h-4 w-4 text-primary" />
-                  {dueDate ? format(dueDate, "PPP") : <span>Select a target date</span>}
-                </Button>
+                  <span className="text-sm font-medium">
+                    {dueDate ? format(dueDate, "PPP") : "Set a deadline"}
+                  </span>
+                </div>
               </PopoverTrigger>
               <PopoverContent 
-                className="w-auto p-0 z-[120] shadow-2xl border-primary/20" 
+                className="w-auto p-0 z-[120] shadow-2xl border-primary/20 bg-card" 
                 align="start"
                 side="bottom"
                 sideOffset={8}
               >
+                <div className="p-3 border-b border-border/50 bg-muted/20 flex items-center gap-2">
+                  <Info className="w-3 h-3 text-primary" />
+                  <span className="text-[10px] uppercase font-bold tracking-widest text-muted-foreground">Focus on the Future</span>
+                </div>
                 <Calendar
                   mode="single"
                   selected={dueDate}
                   onSelect={handleDateSelect}
-                  className="bg-card rounded-lg"
+                  disabled={{ before: today }}
+                  fromDate={today}
+                  initialFocus
                 />
               </PopoverContent>
             </Popover>
