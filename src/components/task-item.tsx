@@ -1,11 +1,11 @@
-
 "use client"
 
+import { useState, useEffect } from "react"
 import { Task } from "@/lib/types"
 import { cn } from "@/lib/utils"
 import { CheckCircle2, Circle, Trash2, Calendar, Pencil, MoreVertical, Clock } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { format, parseISO } from "date-fns"
+import { format, parseISO, isPast, isToday } from "date-fns"
 import { Badge } from "@/components/ui/badge"
 import {
   DropdownMenu,
@@ -22,16 +22,26 @@ interface TaskItemProps {
 }
 
 export function TaskItem({ task, onToggle, onDelete, onEdit }: TaskItemProps) {
-  const isPastDue = task.dueDate && new Date(task.dueDate) < new Date() && !task.isCompleted;
+  const [isPastDue, setIsPastDue] = useState(false)
+  const [mounted, setMounted] = useState(false)
+
+  useEffect(() => {
+    setMounted(true)
+    if (task.dueDate && !task.isCompleted) {
+      const date = parseISO(task.dueDate)
+      setIsPastDue(isPast(date) && !isToday(date))
+    }
+  }, [task.dueDate, task.isCompleted])
 
   const formatDate = (dateStr: string) => {
     try {
-      // Use parseISO for more robust string parsing
       return format(parseISO(dateStr), "MMM d, yyyy");
     } catch (e) {
       return dateStr;
     }
   }
+
+  if (!mounted) return null
 
   return (
     <div className={cn(
@@ -59,7 +69,7 @@ export function TaskItem({ task, onToggle, onDelete, onEdit }: TaskItemProps) {
             {task.title}
           </h3>
           {isPastDue && (
-            <Badge variant="destructive" className="text-[10px] h-4 px-1">Overdue</Badge>
+            <Badge variant="destructive" className="text-[10px] h-4 px-1 uppercase tracking-tighter">Overdue</Badge>
           )}
         </div>
 
@@ -76,16 +86,16 @@ export function TaskItem({ task, onToggle, onDelete, onEdit }: TaskItemProps) {
           {task.dueDate && (
             <div className={cn(
               "flex items-center gap-1.5 text-xs",
-              isPastDue ? "text-destructive font-medium" : "text-muted-foreground"
+              isPastDue ? "text-destructive font-bold" : "text-muted-foreground"
             )}>
-              <Calendar className="w-3.5 h-3.5 dark:text-foreground" />
+              <Calendar className="w-3.5 h-3.5 text-current" />
               <span>{formatDate(task.dueDate)}</span>
             </div>
           )}
           
           {(task.startTime || task.endTime) && (
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
-              <Clock className="w-3.5 h-3.5 dark:text-foreground" />
+              <Clock className="w-3.5 h-3.5 text-current" />
               <span>
                 {task.startTime || "--:--"} {task.endTime ? ` - ${task.endTime}` : ""}
               </span>
@@ -94,7 +104,7 @@ export function TaskItem({ task, onToggle, onDelete, onEdit }: TaskItemProps) {
 
           <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
             <span className="w-1 h-1 rounded-full bg-muted-foreground/30" />
-            <span>Added {format(new Date(task.createdAt), "MMM d")}</span>
+            <span>Added {format(parseISO(task.createdAt), "MMM d")}</span>
           </div>
         </div>
       </div>
@@ -102,7 +112,7 @@ export function TaskItem({ task, onToggle, onDelete, onEdit }: TaskItemProps) {
       <div className="flex items-start">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:bg-muted/30 transition-colors">
+            <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:bg-foreground hover:text-background transition-colors">
               <MoreVertical className="w-4 h-4" />
             </Button>
           </DropdownMenuTrigger>

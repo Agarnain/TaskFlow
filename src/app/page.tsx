@@ -193,9 +193,7 @@ export default function Home() {
             onClick={toggleTheme}
             className={cn(
               "w-full flex items-center justify-center gap-2 rounded-xl bg-muted/50 transition-all h-10 group",
-              isDarkMode 
-                ? "hover:bg-foreground hover:text-background" 
-                : "hover:bg-foreground hover:text-background"
+              "hover:bg-foreground hover:text-background"
             )}
           >
             {isDarkMode ? (
@@ -240,7 +238,7 @@ export default function Home() {
                 onClick={toggleTheme}
                 className={cn(
                   "md:hidden h-12 w-12 rounded-xl bg-muted/50 transition-all group",
-                  isDarkMode ? "hover:bg-foreground hover:text-background" : "hover:bg-foreground hover:text-background"
+                  "hover:bg-foreground hover:text-background"
                 )}
               >
                 {isDarkMode ? (
@@ -269,8 +267,12 @@ export default function Home() {
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
             </div>
-            <Button variant="outline" size="icon" className="h-11 w-11 shrink-0 rounded-xl bg-card border-none shadow-sm hover:bg-muted/30 transition-colors">
-              <Settings2 className="w-5 h-5 text-muted-foreground" />
+            <Button 
+              variant="outline" 
+              size="icon" 
+              className="h-11 w-11 shrink-0 rounded-xl bg-card border-none shadow-sm hover:bg-foreground hover:text-background transition-colors group"
+            >
+              <Settings2 className="w-5 h-5 text-muted-foreground group-hover:text-background" />
             </Button>
           </div>
 
@@ -383,13 +385,13 @@ function FilterButton({ active, onClick, icon, label, count }: {
         "w-full flex items-center justify-between px-3 py-2.5 rounded-xl transition-all font-medium text-sm group",
         active 
           ? "bg-primary text-primary-foreground shadow-md shadow-primary/10" 
-          : "text-muted-foreground hover:bg-muted/10"
+          : "text-muted-foreground hover:bg-foreground hover:text-background"
       )}
     >
       <div className="flex items-center gap-3">
         <span className={cn(
           "transition-colors",
-          active ? "text-primary-foreground" : "text-muted-foreground"
+          active ? "text-primary-foreground" : "text-muted-foreground group-hover:text-background"
         )}>
           {icon}
         </span>
@@ -397,7 +399,7 @@ function FilterButton({ active, onClick, icon, label, count }: {
       </div>
       <span className={cn(
         "text-[10px] font-bold px-1.5 py-0.5 rounded-md transition-colors",
-        active ? "bg-primary-foreground/20 text-primary-foreground" : "bg-muted text-muted-foreground group-hover:bg-muted/50"
+        active ? "bg-primary-foreground/20 text-primary-foreground" : "bg-muted text-muted-foreground group-hover:bg-background group-hover:text-foreground"
       )}>
         {count}
       </span>

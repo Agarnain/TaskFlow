@@ -73,7 +73,7 @@ export function TaskForm({ onSubmit, onCancel, initialData }: TaskFormProps) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div className="space-y-2">
             <Label htmlFor="date" className="text-[10px] sm:text-xs font-semibold tracking-wide text-muted-foreground flex items-center gap-2">
-              <CalendarIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-primary dark:text-foreground" />
+              <CalendarIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-foreground" />
               Date
             </Label>
             <Input
@@ -88,7 +88,7 @@ export function TaskForm({ onSubmit, onCancel, initialData }: TaskFormProps) {
           <div className="grid grid-cols-2 gap-2">
             <div className="space-y-2">
               <Label htmlFor="startTime" className="text-[10px] sm:text-xs font-semibold tracking-wide text-muted-foreground flex items-center gap-1 sm:gap-2">
-                <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-primary dark:text-foreground shrink-0" />
+                <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-foreground shrink-0" />
                 <span className="truncate">Start</span>
               </Label>
               <Input
@@ -101,7 +101,7 @@ export function TaskForm({ onSubmit, onCancel, initialData }: TaskFormProps) {
             </div>
             <div className="space-y-2">
               <Label htmlFor="endTime" className="text-[10px] sm:text-xs font-semibold tracking-wide text-muted-foreground flex items-center gap-1 sm:gap-2">
-                <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-primary dark:text-foreground shrink-0" />
+                <Clock className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-foreground shrink-0" />
                 <span className="truncate">End</span>
               </Label>
               <Input
@@ -121,7 +121,7 @@ export function TaskForm({ onSubmit, onCancel, initialData }: TaskFormProps) {
           type="button"
           variant="ghost"
           onClick={onCancel}
-          className="flex-1 h-10 sm:h-12 text-xs sm:text-sm font-bold tracking-tight rounded-xl hover:bg-muted/50"
+          className="flex-1 h-10 sm:h-12 text-xs sm:text-sm font-bold tracking-tight rounded-xl hover:bg-foreground hover:text-background"
         >
           Cancel
         </Button>

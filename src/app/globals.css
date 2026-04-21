@@ -78,3 +78,9 @@
   transform: scale(0.95);
   transition: opacity 200ms, transform 200ms;
 }
+
+/* Ensure native date/time picker icons are visible in dark mode */
+.dark input[type="date"]::-webkit-calendar-picker-indicator,
+.dark input[type="time"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+}
